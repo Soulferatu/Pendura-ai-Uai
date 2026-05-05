@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Pennywise</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg: #0d0f14; --surface: #151820; --surface2: #1c2030; --border: #252a38; --text: #e8eaf0; --muted: #6b7280; --accent: #7c6af7; --accent2: #f5a623; --red: #f87171; --green: #34d399; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .auth-box { width: 100%; max-width: 380px; padding: 20px; }
+    .logo { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); text-align: center; margin-bottom: 6px; }
+    .logo span { color: var(--accent2); }
+    .tagline { text-align: center; color: var(--muted); font-size: 0.88rem; margin-bottom: 32px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; }
+    h2 { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 22px; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .form-input { width: 100%; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; }
+    .form-input:focus { outline: none; border-color: var(--accent); }
+    .btn { width: 100%; padding: 11px; background: var(--accent); color: white; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; margin-top: 6px; transition: background 0.15s; }
+    .btn:hover { background: #6b58f0; }
+    .switch { text-align: center; margin-top: 18px; font-size: 0.85rem; color: var(--muted); }
+    .switch a { color: var(--accent); text-decoration: none; }
+    .flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.85rem; }
+    .flash-error { background: rgba(248,113,113,0.15); border: 1px solid rgba(248,113,113,0.3); color: var(--red); }
+    .flash-success { background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.3); color: var(--green); }
+  </style>
+</head>
+<body>
+<div class="auth-box">
+  <div class="logo">Penny<span>wise</span></div>
+  <p class="tagline">Create your account</p>
+  <div class="card">
+    <h2>Register</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" type="text" name="username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" name="password" required>
+      </div>
+      <button class="btn" type="submit">Create account</button>
+    </form>
+  </div>
+  <div class="switch">
+    Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+  </div>
+</div>
+</body>
+</html>

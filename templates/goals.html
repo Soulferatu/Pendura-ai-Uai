@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Goals{% endblock %}
+{% block content %}
+
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+  <div>
+    <h1>Goals</h1>
+    <p>Track savings and targets</p>
+  </div>
+  <a href="{{ url_for('goals.add') }}" class="btn btn-primary">➕ New Goal</a>
+</div>
+
+<!-- Active goals -->
+{% if active_goals %}
+<div style="margin-bottom:28px">
+  <div style="font-size:0.75rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px">Active Goals</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px">
+    {% for goal in active_goals %}
+    <div class="card" style="position:relative">
+      <!-- Header -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:1.8rem">{{ goal.icon }}</span>
+          <div>
+            <div style="font-weight:600;font-size:1rem">{{ goal.name }}</div>
+            {% if goal.description %}
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:2px">{{ goal.description }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <a href="{{ url_for('goals.edit', goal_id=goal.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+          <form method="POST" action="{{ url_for('goals.delete', goal_id=goal.id) }}" onsubmit="return confirm('Delete this goal?')">
+            <button type="submit" class="btn btn-danger btn-sm">✕</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px">
+          <span style="color:var(--muted)">{{ currency }}{{ "%.2f"|format(goal.current_amount) }} saved</span>
+          <span style="font-weight:600">{{ goal.progress_pct }}%</span>
+        </div>
+        <div style="background:var(--surface2);border-radius:6px;height:10px;overflow:hidden">
+          <div style="background:{% if goal.progress_pct >= 100 %}var(--green){% elif goal.progress_pct >= 60 %}var(--accent){% else %}var(--accent2){% endif %};height:100%;width:{{ goal.progress_pct }}%;border-radius:6px;transition:width 0.6s ease"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-top:4px">
+          <span>Target: {{ currency }}{{ "%.2f"|format(goal.target_amount) }}</span>
+          <span>{{ currency }}{{ "%.2f"|format(goal.remaining) }} to go</span>
+        </div>
+      </div>
+
+      <!-- Contribute form -->
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px">
+        <form method="POST" action="{{ url_for('goals.contribute', goal_id=goal.id) }}" style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="form-input" type="number" name="amount" step="0.01" min="0.01"
+            placeholder="Add {{ currency }}..." style="flex:1;min-width:100px;padding:7px 10px;font-size:0.85rem" required>
+          <input class="form-input" type="text" name="note" placeholder="Note (optional)"
+            style="flex:2;min-width:120px;padding:7px 10px;font-size:0.85rem">
+          <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap">Add ↗</button>
+        </form>
+      </div>
+
+      <!-- Mark complete button (show when >= 100%) -->
+      {% if goal.progress_pct >= 100 %}
+      <form method="POST" action="{{ url_for('goals.complete', goal_id=goal.id) }}" style="margin-top:10px">
+        <button type="submit" class="btn btn-sm" style="width:100%;background:rgba(52,211,153,0.15);color:var(--green);border:1px solid rgba(52,211,153,0.3)">
+          🎉 Mark as Completed
+        </button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="card" style="margin-bottom:28px;text-align:center;padding:40px">
+  <div style="font-size:2.5rem;margin-bottom:12px">🎯</div>
+  <p style="color:var(--muted);margin-bottom:16px">No active goals yet. Create your first one!</p>
+  <a href="{{ url_for('goals.add') }}" class="btn btn-primary">Create a Goal</a>
+</div>
+{% endif %}
+
+<!-- Completed goals -->
+{% if completed_goals %}
+<div>
+  <div style="font-size:0.75rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px">Completed Goals 🏆</div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Goal</th>
+          <th>Target</th>
+          <th>Completed</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for goal in completed_goals %}
+        <tr>
+          <td>
+            <span style="margin-right:8px">{{ goal.icon }}</span>
+            <span style="font-weight:500;text-decoration:line-through;color:var(--muted)">{{ goal.name }}</span>
+            {% if goal.description %}
+              <div style="font-size:0.76rem;color:var(--muted);margin-top:2px">{{ goal.description }}</div>
+            {% endif %}
+          </td>
+          <td style="font-weight:500">{{ currency }}{{ "%.2f"|format(goal.target_amount) }}</td>
+          <td style="color:var(--green);font-size:0.83rem">
+            ✅ {{ goal.completed_at.strftime('%d %b %Y') if goal.completed_at else '—' }}
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('goals.delete', goal_id=goal.id) }}" onsubmit="return confirm('Delete this completed goal?')">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,14 @@
+[Unit]
+Description=Pennywise Expense Tracker
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/pennywise
+Environment="PATH=/home/pi/pennywise/venv/bin"
+ExecStart=/home/pi/pennywise/venv/bin/python app.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

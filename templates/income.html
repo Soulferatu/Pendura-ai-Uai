@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Income & Balance{% endblock %}
+{% block content %}
+
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+  <div>
+    <h1>Income & Balance</h1>
+    <p>Shared household finances</p>
+  </div>
+  <a href="{{ url_for('income.add') }}" class="btn btn-primary">➕ Add Income</a>
+</div>
+
+<!-- Summary cards -->
+<div class="grid-3" style="margin-bottom:20px">
+  <div class="card">
+    <div class="card-title">Total Income (All Time)</div>
+    <div class="card-value" style="color:var(--green)">{{ currency }}{{ "%.2f"|format(balance.total_income) }}</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Total Expenses (All Time)</div>
+    <div class="card-value" style="color:var(--red)">{{ currency }}{{ "%.2f"|format(balance.total_expenses) }}</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Current Balance</div>
+    <div class="card-value" style="color:{% if balance.balance >= 0 %}var(--accent){% else %}var(--red){% endif %}">
+      {{ currency }}{{ "%.2f"|format(balance.balance) }}
+    </div>
+  </div>
+</div>
+
+<!-- This month -->
+<div class="card" style="margin-bottom:20px">
+  <div class="card-title" style="margin-bottom:14px">{{ month.month_name }}</div>
+  <div class="grid-3">
+    <div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Income</div>
+      <div style="font-size:1.4rem;font-weight:700;color:var(--green)">{{ currency }}{{ "%.2f"|format(month.month_income) }}</div>
+    </div>
+    <div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Expenses</div>
+      <div style="font-size:1.4rem;font-weight:700;color:var(--red)">{{ currency }}{{ "%.2f"|format(month.month_expenses) }}</div>
+    </div>
+    <div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Surplus / Deficit</div>
+      <div style="font-size:1.4rem;font-weight:700;color:{% if month.month_surplus >= 0 %}var(--green){% else %}var(--red){% endif %}">
+        {% if month.month_surplus >= 0 %}+{% endif %}{{ currency }}{{ "%.2f"|format(month.month_surplus) }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Income entries -->
+<div class="card">
+  <div class="card-title" style="margin-bottom:14px">Income Entries</div>
+  {% if entries %}
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Description</th>
+        <th>Added by</th>
+        <th>Amount</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td style="color:var(--muted);font-size:0.83rem;white-space:nowrap">{{ e.date.strftime('%d %b %Y') }}</td>
+        <td style="font-weight:500">{{ e.description }}</td>
+        <td style="color:var(--muted);font-size:0.83rem">{{ e.user.username }}</td>
+        <td style="font-weight:600;color:var(--green)">+{{ currency }}{{ "%.2f"|format(e.amount) }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('income.delete', income_id=e.id) }}" onsubmit="return confirm('Delete this entry?')">
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted);font-size:0.9rem">No income entries yet. <a href="{{ url_for('income.add') }}" style="color:var(--accent)">Add your first one</a>.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

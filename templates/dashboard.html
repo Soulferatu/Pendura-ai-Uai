@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <p>{{ month_name }} overview — all household expenses</p>
+</div>
+
+<div class="grid-4" style="margin-bottom:20px">
+  <div class="card">
+    <div class="card-title">This Month</div>
+    <div class="card-value" style="color:var(--accent)">€{{ "%.2f"|format(total_month) }}</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Fixed Monthly</div>
+    <div class="card-value" style="color:var(--accent2)">€{{ "%.2f"|format(recurring_monthly) }}</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Variable This Month</div>
+    <div class="card-value">€{{ "%.2f"|format([total_month - recurring_monthly, 0]|max) }}</div>
+  </div>
+  <div class="card">
+    <div class="card-title">All Time</div>
+    <div class="card-value" style="color:var(--muted)">€{{ "%.2f"|format(total_all) }}</div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:20px">
+  <div class="card">
+    <div class="card-title" style="margin-bottom:14px">Spending by Category</div>
+    {% if cat_totals %}
+      {% for name, data in cat_totals.items() %}
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span style="font-size:0.85rem">{{ data.icon }} {{ name }}</span>
+          <span style="font-size:0.85rem;font-weight:500">€{{ "%.2f"|format(data.total) }}</span>
+        </div>
+        <div style="background:var(--surface2);border-radius:4px;height:6px;overflow:hidden">
+          <div style="background:{{ data.color }};height:100%;width:{{ [(data.total / total_month * 100)|int, 100]|min }}%;border-radius:4px;transition:width 0.5s"></div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:var(--muted);font-size:0.88rem">No expenses this month yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="card-title" style="margin-bottom:0">Recent Expenses</div>
+      <a href="{{ url_for('expenses.index') }}" style="color:var(--accent);font-size:0.8rem;text-decoration:none">View all →</a>
+    </div>
+    {% if recent %}
+    <table>
+      <tbody>
+        {% for e in recent %}
+        <tr>
+          <td>
+            <div style="font-size:0.88rem;font-weight:500">{{ e.description }}</div>
+            <div style="font-size:0.76rem;color:var(--muted)">{{ e.date.strftime('%d %b') }} · {{ e.user.username }}{% if e.category %} · {{ e.category.icon }} {{ e.category.name }}{% endif %}</div>
+          </td>
+          <td style="text-align:right;white-space:nowrap">
+            <span style="font-weight:600;color:{% if e.is_recurring %}var(--green){% else %}var(--text){% endif %}">€{{ "%.2f"|format(e.amount) }}</span>
+            {% if e.is_recurring %}<span class="tag tag-recurring" style="margin-left:4px">↺</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p style="color:var(--muted);font-size:0.88rem">No expenses yet. <a href="{{ url_for('expenses.add') }}" style="color:var(--accent)">Add one</a>.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div style="text-align:right">
+  <a href="{{ url_for('expenses.add') }}" class="btn btn-primary">➕ Add Expense</a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Forecast{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Forecast</h1>
+  <p>Projected spending for the next 6 months based on fixed bills + average variable spending</p>
+</div>
+
+<!-- Recurring bills list -->
+<div class="card" style="margin-bottom:20px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div class="card-title" style="margin-bottom:0">Fixed / Recurring Expenses</div>
+    <a href="{{ url_for('expenses.add') }}" class="btn btn-ghost btn-sm">+ Add recurring</a>
+  </div>
+
+  {% if recurring %}
+  <table>
+    <thead>
+      <tr><th>Description</th><th>Category</th><th>Recurrence</th><th>Amount</th></tr>
+    </thead>
+    <tbody>
+      {% for e in recurring %}
+      <tr>
+        <td>{{ e.description }}</td>
+        <td>{% if e.category %}{{ e.category.icon }} {{ e.category.name }}{% else %}—{% endif %}</td>
+        <td><span class="tag tag-recurring">↺ {{ e.recurrence }}</span></td>
+        <td><strong>€{{ "%.2f"|format(e.amount) }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted);font-size:0.88rem">No recurring expenses set up yet. Mark expenses as recurring when adding them.</p>
+  {% endif %}
+</div>
+
+<!-- Forecast table -->
+<div class="card" style="margin-bottom:20px">
+  <div class="card-title" style="margin-bottom:16px">6-Month Forecast</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th>Fixed Bills</th>
+        <th>Avg Variable</th>
+        <th>Projected Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in forecast_months %}
+      <tr>
+        <td style="font-weight:500">{{ m.month }}</td>
+        <td style="color:var(--accent2)">€{{ "%.2f"|format(m.fixed) }}</td>
+        <td style="color:var(--muted)">€{{ "%.2f"|format(m.variable) }}</td>
+        <td>
+          <strong style="font-size:1rem">€{{ "%.2f"|format(m.total) }}</strong>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Forecast chart -->
+<div class="card">
+  <div class="card-title" style="margin-bottom:16px">Forecast Chart</div>
+  <canvas id="forecastChart" height="120"></canvas>
+</div>
+
+<script>
+const months = {{ forecast_months | tojson }};
+new Chart(document.getElementById('forecastChart'), {
+  type: 'bar',
+  data: {
+    labels: months.map(m => m.month),
+    datasets: [
+      {
+        label: 'Fixed',
+        data: months.map(m => m.fixed),
+        backgroundColor: 'rgba(245,166,35,0.7)',
+        borderColor: '#f5a623',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'Variable (avg)',
+        data: months.map(m => m.variable),
+        backgroundColor: 'rgba(124,106,247,0.6)',
+        borderColor: '#7c6af7',
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, ticks: { callback: v => '€' + v } }
+    },
+    plugins: {
+      legend: { position: 'top' },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': €' + ctx.parsed.y.toFixed(2) } }
+    }
+  }
+});
+Chart.defaults.color = '#6b7280';
+Chart.defaults.borderColor = '#252a38';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+</script>
+
+{% endblock %}

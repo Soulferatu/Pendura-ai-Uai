@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+  <div>
+    <h1>Expenses</h1>
+    <p>All household expenses, shared between both accounts</p>
+  </div>
+  <a href="{{ url_for('expenses.add') }}" class="btn btn-primary">➕ Add Expense</a>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom:20px">
+  <form method="GET" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+    <div style="flex:1;min-width:160px">
+      <label class="form-label">Search</label>
+      <input class="form-input" type="text" name="search" value="{{ search }}" placeholder="Description...">
+    </div>
+    <div style="min-width:160px">
+      <label class="form-label">Category</label>
+      <select class="form-input" name="category">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if cat_filter == cat.id|string %}selected{% endif %}>{{ cat.icon }} {{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="min-width:140px">
+      <label class="form-label">Month</label>
+      <input class="form-input" type="month" name="month" value="{{ month_filter }}">
+    </div>
+    <button type="submit" class="btn btn-ghost">Filter</button>
+    <a href="{{ url_for('expenses.index') }}" class="btn btn-ghost">Reset</a>
+  </form>
+</div>
+
+<div class="card">
+  {% if expenses.items %}
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Description</th>
+        <th>Category</th>
+        <th>By</th>
+        <th>Amount</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in expenses.items %}
+      <tr>
+        <td style="white-space:nowrap;color:var(--muted);font-size:0.83rem">{{ e.date.strftime('%d %b %Y') }}</td>
+        <td>
+          <span style="font-weight:500">{{ e.description }}</span>
+          {% if e.is_recurring %}
+            <span class="tag tag-recurring" style="margin-left:6px">↺ {{ e.recurrence }}</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if e.category %}
+            <span style="font-size:0.85rem">{{ e.category.icon }} {{ e.category.name }}</span>
+          {% else %}
+            <span style="color:var(--muted);font-size:0.83rem">—</span>
+          {% endif %}
+        </td>
+        <td style="color:var(--muted);font-size:0.83rem">{{ e.user.username }}</td>
+        <td style="font-weight:600;white-space:nowrap">€{{ "%.2f"|format(e.amount) }}</td>
+        <td style="white-space:nowrap">
+          <a href="{{ url_for('expenses.edit', expense_id=e.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+          <form method="POST" action="{{ url_for('expenses.delete', expense_id=e.id) }}" style="display:inline" onsubmit="return confirm('Delete this expense?')">
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  {% if expenses.pages > 1 %}
+  <div style="display:flex;gap:8px;margin-top:20px;justify-content:center">
+    {% if expenses.has_prev %}
+      <a href="{{ url_for('expenses', page=expenses.prev_num, search=search, category=cat_filter, month=month_filter) }}" class="btn btn-ghost btn-sm">← Prev</a>
+    {% endif %}
+    <span style="color:var(--muted);font-size:0.85rem;padding:6px 12px">Page {{ expenses.page }} of {{ expenses.pages }}</span>
+    {% if expenses.has_next %}
+      <a href="{{ url_for('expenses', page=expenses.next_num, search=search, category=cat_filter, month=month_filter) }}" class="btn btn-ghost btn-sm">Next →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <p style="color:var(--muted);font-size:0.9rem;padding:20px 0">No expenses found. <a href="{{ url_for('expenses.add') }}" style="color:var(--accent)">Add your first one</a>.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

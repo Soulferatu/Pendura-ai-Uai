@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Editar Meta{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Editar Meta</h1>
+</div>
+
+<div class="card" style="max-width:520px">
+  <form method="POST">
+    <div class="form-group">
+      <label class="form-label">Nome da Meta *</label>
+      <input class="form-input" type="text" name="name" required value="{{ goal.name }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Descrição (opcional)</label>
+      <input class="form-input" type="text" name="description" value="{{ goal.description or '' }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Valor alvo ({{ currency }}) *</label>
+      <input class="form-input" type="number" name="target_amount" step="0.01" min="0.01" required value="{{ goal.target_amount }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Ícone</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+        {% for icon in icons %}
+        <label style="cursor:pointer">
+          <input type="radio" name="icon" value="{{ icon }}" {% if goal.icon == icon %}checked{% endif %} style="display:none">
+          <span class="icon-option" style="font-size:1.5rem;padding:6px 8px;border-radius:8px;border:2px solid {% if goal.icon == icon %}var(--accent){% else %}transparent{% endif %};display:block;transition:all 0.1s"
+            onclick="document.querySelectorAll('.icon-option').forEach(e=>e.style.borderColor='transparent');this.style.borderColor='var(--accent)'">
+            {{ icon }}
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button type="submit" class="btn btn-primary">Salvar</button>
+      <a href="{{ url_for('goals.index') }}" class="btn btn-ghost">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}
